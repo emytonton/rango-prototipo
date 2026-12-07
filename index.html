@@ -4,6 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script>
+(function(){
+  var narrow = window.matchMedia('(max-width: 779px)');
+  var lastWidth = 0;
+  function fit(){
+    var root = document.documentElement, w = root.clientWidth;
+    if (w === lastWidth) return; // a barra do navegador muda so a altura
+    lastWidth = w;
+    var byWidth = (w - 16) / 412, byHeight = (window.innerHeight - 16) / 866;
+    root.style.setProperty('--fit', Math.min(1, byWidth, Math.max(byHeight, .7)));
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  // no celular o painel fica abaixo do aparelho: volta para ele depois de cada comando
+  document.addEventListener('click', function(e){
+    if (!narrow.matches || !e.target.closest('[data-layout="rail"] button')) return;
+    setTimeout(function(){
+      var phone = document.querySelector('[data-layout="phone"]');
+      if (phone) phone.scrollIntoView({block:'start'});
+    }, 60);
+  });
+})();
+</script>
 </head>
 <body>
 <x-dc>
@@ -27,11 +50,24 @@ input,textarea,button,select{font-family:inherit}
 @keyframes pop{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 @keyframes shimmer{0%{background-position:-260px 0}100%{background-position:260px 0}}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,107,0,.4)}100%{box-shadow:0 0 0 16px rgba(255,107,0,0)}}
+[data-layout="menu-link"]{display:none}
+@media (max-width:779px){
+  [data-layout="root"]{flex-direction:column;align-items:stretch!important}
+  [data-layout="stage"]{order:1;padding:12px 8px 32px!important}
+  [data-layout="rail"]{order:2;width:100%!important;position:static!important;height:auto!important;overflow:visible!important;scroll-margin-top:0}
+  [data-layout="device"]{zoom:var(--fit,1)}
+  [data-layout="phone"]{scroll-margin-top:8px}
+  [data-layout="menu-link"]{display:inline-flex}
+  [data-layout="ds"]{padding:0 6px}
+  [data-layout="ds-grid"]{grid-template-columns:minmax(0,1fr)!important}
+  [data-layout="ds-themes"]>*{min-width:0!important;width:100%}
+  [data-layout="ds-theme-grid"]{grid-template-columns:minmax(0,1fr)!important}
+}
 </style>
 </helmet>
-<div ref="{{ rootRef }}" style="--page:#EDE9E3;--bg:#F7F7F7;--surface:#FFFFFF;--surface2:#F7F7F7;--text:#1F1F1F;--text2:#737373;--border:#E8E8E8;--primary:#FF6B00;--primary2:#FF8A34;--soft:#FFF1E6;--success:#22A447;--error:#E53935;--skeleton:#ECECEC;--shadow:rgba(31,31,31,.09);display:flex;align-items:flex-start;min-height:100vh;background:var(--page);color:var(--text)">
+<div ref="{{ rootRef }}" data-layout="root" style="--page:#EDE9E3;--bg:#F7F7F7;--surface:#FFFFFF;--surface2:#F7F7F7;--text:#1F1F1F;--text2:#737373;--border:#E8E8E8;--primary:#FF6B00;--primary2:#FF8A34;--soft:#FFF1E6;--success:#22A447;--error:#E53935;--skeleton:#ECECEC;--shadow:rgba(31,31,31,.09);display:flex;align-items:flex-start;min-height:100vh;background:var(--page);color:var(--text)">
 
-<aside data-scroll style="width:306px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;background:#121214;color:#F3F3F3;padding:24px 20px 44px;display:flex;flex-direction:column;gap:20px">
+<aside id="painel" data-layout="rail" data-scroll style="width:306px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;background:#121214;color:#F3F3F3;padding:24px 20px 44px;display:flex;flex-direction:column;gap:20px">
   <div style="display:flex;align-items:center;gap:11px">
     <div style="width:36px;height:36px;border-radius:12px;background:#FF6B00;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff">r</div>
     <div style="display:flex;flex-direction:column;gap:2px">
@@ -110,14 +146,15 @@ input,textarea,button,select{font-family:inherit}
   </div>
 </aside>
 
-<main style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:38px 30px 70px;gap:18px">
+<main data-layout="stage" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:38px 30px 70px;gap:18px">
   <div style="display:flex;align-items:flex-end;gap:8px;align-self:stretch;justify-content:center">
-    <div style="width:412px;flex:none">
+    <div data-layout="device" style="width:412px;flex:none">
+      <a data-layout="menu-link" href="#painel" style="margin:0 0 10px 6px;align-items:center;gap:6px;padding:9px 13px;border:none;border-radius:12px;background:#121214;color:#fff;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none">Fluxos, telas e tema ↓</a>
       <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:14px;padding-left:6px">
         <div style="font-size:20px;font-weight:800;letter-spacing:-.5px">{{ v.screenTitle }}</div>
         <div style="font-size:12px;font-weight:600;color:var(--text2)">{{ v.screenNote }}</div>
       </div>
-      <div style="width:412px;padding:11px;border-radius:56px;background:linear-gradient(158deg,#33333A,#101013);box-shadow:0 34px 64px -22px rgba(0,0,0,.5)">
+      <div data-layout="phone" style="width:412px;padding:11px;border-radius:56px;background:linear-gradient(158deg,#33333A,#101013);box-shadow:0 34px 64px -22px rgba(0,0,0,.5)">
         <div style="position:relative;width:390px;height:844px;border-radius:45px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column">
 
           <div style="position:absolute;top:9px;left:50%;transform:translateX(-50%);width:112px;height:31px;border-radius:18px;background:#08080A;z-index:40"></div>
@@ -1561,7 +1598,7 @@ input,textarea,button,select{font-family:inherit}
     </div>
   </div>
 
-  <div style="width:100%;max-width:1040px;display:flex;flex-direction:column;gap:16px;margin-top:30px">
+  <div data-layout="ds" style="width:100%;max-width:1040px;display:flex;flex-direction:column;gap:16px;margin-top:30px">
     <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
       <div style="display:flex;flex-direction:column;gap:5px">
         <div style="font-size:22px;font-weight:800;letter-spacing:-.6px;color:var(--text)">Design system</div>
@@ -1583,7 +1620,7 @@ input,textarea,button,select{font-family:inherit}
           </sc-for>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:22px">
+      <div data-layout="ds-grid" style="display:grid;grid-template-columns:1.3fr 1fr;gap:22px">
         <div style="display:flex;flex-direction:column;gap:11px">
           <div style="font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--text2)">Tipografia · Plus Jakarta Sans</div>
           <sc-for list="{{ lists.dsType }}" as="t" hint-placeholder-count="4">
@@ -1624,14 +1661,14 @@ input,textarea,button,select{font-family:inherit}
       </div>
     </div>
 
-    <div style="display:flex;gap:16px;align-items:stretch;flex-wrap:wrap">
+    <div data-layout="ds-themes" style="display:flex;gap:16px;align-items:stretch;flex-wrap:wrap">
       <sc-for list="{{ lists.dsThemes }}" as="t" hint-placeholder-count="2">
         <div style="{{ t.vars }}">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:15px">
             <span style="width:9px;height:9px;border-radius:50%;background:var(--primary)"></span>
             <span style="font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--text2)">{{ t.name }}</span>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div data-layout="ds-theme-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <div style="padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;gap:9px">
               <span style="font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--text2)">Botões</span>
               <button style="height:42px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer">Primário</button>
